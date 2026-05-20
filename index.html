@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro-Product Derivative Simulator</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for clean modern styling -->
+    <script src="https://cdn.jsdelivr.net/tailwind" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        
+        <!-- Header Banner -->
+        <div class="bg-emerald-800 p-6 text-white text-center md:text-left">
+            <p class="text-emerald-300 text-xs font-bold tracking-widest uppercase mb-1">Agro Product Technology Calculus Web App</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold">Oil Palm FFB Growth Rate Optimizer</h1>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Description & Math Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-emerald-50/50 p-4 rounded-lg border border-emerald-100 text-sm">
+                <div>
+                    <h3 class="font-bold text-emerald-950 text-base mb-2">Biological Problem Definition</h3>
+                    <p class="leading-relaxed mb-2">
+                        In oil palm processing management, timing the harvest determines industrial mill efficiency. This simulator tracks the weight of a single **Fresh Fruit Bunch (FFB)** over its 20-week development period post-anthesis.
+                    </p>
+                    <p class="leading-relaxed text-gray-600">
+                        Data baseline modeled after industrial profiles published in the <strong>Malaysian Palm Oil Board (MPOB) Research Journals</strong>.
+                    </p>
+                </div>
+                <div class="bg-white p-4 rounded border border-emerald-200 flex flex-col justify-center space-y-3 font-mono">
+                    <div>
+                        <span class="text-emerald-700 font-bold text-xs block">GROWTH FUNCTION f(t):</span>
+                        <span class="text-gray-900 text-sm">f(t) = 25 / (1 + e^(-0.4 * (t - 12)))</span>
+                    </div>
+                    <div class="border-t border-dashed border-gray-200 pt-2">
+                        <span class="text-emerald-700 font-bold text-xs block">DERIVATIVE f'(t) [Growth Rate]:</span>
+                        <span class="text-gray-900 text-sm">f'(t) = (10 * e^(-0.4 * (t - 12))) / (1 + e^(-0.4 * (t - 12)))^2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Chart Area -->
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <div class="text-center mb-2">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-semibold animate-pulse">
+                        💡 Click anywhere along the line curve to analyze the rate of change!
+                    </span>
+                </div>
+                <div class="relative w-full h-72 md:h-96">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Dynamic Click Output Panel -->
+            <div id="dashboard-output" class="bg-gray-900 text-white p-5 rounded-xl border-t-4 border-blue-500 transition-all duration-300">
+                <h3 class="text-blue-400 font-bold text-xs tracking-wider uppercase mb-3">Calculus Insights Panel</h3>
+                <div id="placeholder-msg" class="text-gray-400 italic text-sm">
+                    No data point selected yet. Click on the graph line above to trigger your real-time derivative parsing.
+                </div>
+                <div id="data-content" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-800 p-3 rounded">
+                        <span class="block text-gray-400 text-xs">Selected Timeline</span>
+                        <span id="out-week" class="text-xl font-bold text-white">--</span>
+                    </div>
+                    <div class="bg-gray-800 p-3 rounded">
+                        <span class="block text-gray-400 text-xs">Bunch Weight f(t)</span>
+                        <span id="out-weight" class="text-xl font-bold text-emerald-400">--</span>
+                    </div>
+                    <div class="bg-gray-800 p-3 rounded col-span-1 md:col-span-1">
+                        <span class="block text-blue-400 text-xs font-bold">Growth Velocity f'(t)</span>
+                        <span id="out-derivative" class="text-xl font-bold text-blue-400">--</span>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded col-span-1 md:col-span-3 border-l-2 border-emerald-500">
+                        <span class="block text-emerald-400 text-xs font-bold mb-1">What This Means in the Plantation:</span>
+                        <p id="out-explain" class="text-sm text-gray-200 leading-relaxed">--</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Mathematical Logic Functions
+        function getWeight(t) {
+            return 25 / (1 + Math.exp(-0.4 * (t - 12)));
+        }
+
+        function getDerivative(t) {
+            const num = 10 * Math.exp(-0.4 * (t - 12));
+            const denom = Math.pow(1 + Math.exp(-0.4 * (t - 12)), 2);
+            return num / denom;
+        }
+
+        function getLaymanExplanation(t, rate) {
+            if (t < 6) {
+                return `Early Lag Phase. The fruit bunch has just formed. Growth is minimal (${rate.toFixed(2)} kg/week) because cellular division is just beginning. Do not harvest; oil content is near zero.`;
+            } else if (t >= 6 && t < 10) {
+                return `Accelerating Expansion Phase. The bunch is gaining speed. It's putting on weight at ${rate.toFixed(2)} kg per week. Inside the fruit, carbohydrates are starting to transition into basic structural tissue.`;
+            } else if (t >= 10 && t <= 14) {
+                return `CRITICAL INFLECTION ZONE. Growth has peaked at ${rate.toFixed(2)} kg/week. This is the physiological window where oil synthesis (lipogenesis) is at maximum intensity. The biological machinery is running at full capacity!`;
+            } else if (t > 14 && t < 18) {
+                return `Decelerating Maturation Phase. The rate of weight gain is slowing down down to ${rate.toFixed(2)} kg/week. The bunch is nearly full-size, turning its energy into finalizing oil maturation and ripening indicators.`;
+            } else {
+                return `Plateau / Absolute Maturity. Growth rate has flattened significantly (${rate.toFixed(2)} kg/week). The fruit bunch has reached its maximum weight efficiency. Harvest immediately; waiting longer causes fruits to detach and increases Free Fatty Acids (FFA), ruining palm oil processing quality.`;
+            }
+        }
+
+        // Generate Dataset for weeks 0 to 20
+        const labels = [];
+        const weightData = [];
+        for (let t = 0; t <= 20; t += 0.5) {
+            labels.push(t);
+            weightData.push(getWeight(t));
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'FFB Weight Cumulative Trend (kg)',
+                    data: weightData,
+                    borderColor: '#065f46',
+                    borderWidth: 3,
+                    backgroundColor: 'rgba(6, 95, 70, 0.05)',
+                    fill: true,
+                    tension: 0.2,
+                    pointBackgroundColor: '#065f46',
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time Post-Pollination (Weeks)', font: { weight: 'bold' } }
+                    },
+                    y: {
+                        title: { display: true, text: 'Bunch Weight (Kilograms)', font: { weight: 'bold' } },
+                        suggestedMin: 0,
+                        suggestedMax: 27
+                    }
+                },
+                // Interactivity Configuration
+                onClick: (e) => {
+                    const points = growthChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                    if (points.length > 0) {
+                        const index = points[0].index;
+                        const week = growthChart.data.labels[index];
+                        const weight = growthChart.data.datasets[0].data[index];
+                        const derivative = getDerivative(week);
+                        const explanation = getLaymanExplanation(week, derivative);
+
+                        // Update Dashboard UI
+                        document.getElementById('placeholder-msg').classList.add('hidden');
+                        document.getElementById('data-content').classList.remove('hidden');
+                        
+                        document.getElementById('out-week').innerText = `Week ${week.toFixed(1)}`;
+                        document.getElementById('out-weight').innerText = `${weight.toFixed(2)} kg`;
+                        document.getElementById('out-derivative').innerText = `+${derivative.toFixed(3)} kg/wk`;
+                        document.getElementById('out-explain').innerText = explanation;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
